@@ -16,6 +16,7 @@ Add the following properties to your timewarrior configuration:
 |-|-|-|-|
 |`reports.gitlabspend.host`|Gitlab instance to register the intervals to|gitlab.com|The extension assumes the instance is exposed in https|
 |`reports.gitlabspend.token`|[Personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) to allow the extension to register intervals|glpat-17287173187231najjhdasdas|The token needs to have API permissions for the extension to work. **Note:** The token will be stored as plaintext in the Timewarrior configuration|
+|`reports.gitlabspend.dedup`|Enables/Disables [deduplication](#deduplication)|`yes`|The following values are valid to enable deduplication `yes`, `on`, `true`, `1`|
 
 ## How it works
 
@@ -40,6 +41,19 @@ In case of error, the extension will print the status code received from Gitlab 
 
 > **NOTE:** Due to how the add_spent_time API is designed, the interval will appear as registered in the date of the extension running and not in the date of it beign registered on Timewarrior. Consult the summary for the actual interval date.
 
+## Deduplication
+
+Running the extension on the same range of intervals multiple times will cause those intervals to be tracked each time on Gitlab.
+To avoid possible duplication issues you can enable deduplication by running:
+
+```shell
+timew config reports.gitlabspend.dedup yes :yes
+```
+
+Once enabled, the extension will re-annotate every interval successfully registered on Gitlab with `registered:<previous annotation value>` so that subsequent executions will bypass them.
+
+> As per [guidelines](https://timewarrior.net/docs/api/), the extension will ask for permission before re-annotating the intervals. The prompt can be skipped by adding the `:yes` hint to the command.
+
 ## Usage
 
 In a terminal window, run `timew gitlab-spend`, optionally with a filter.
@@ -49,10 +63,10 @@ For example, running the following commands on 14-03-2026:
 ```bash
 # Tracking intervals
 $ timew track 0900 - 1100 code golang
-$ timew annotate @1 gitlab: my-group/my-subgroup/my-project#1
+$ timew annotate @1 gitlab:my-group/my-subgroup/my-project#1
 
 # Invoking extension (with filter on today)
-$ timew tag-tree :today
+$ timew gitlab-spend :today
 ```
 
 Will produce the following output:
@@ -68,3 +82,5 @@ And the Gitlab issue will have the following summary:
 ```text
 Project: my-group/my-subgroup/my-project, IID: 1, Duration: 2h00m0s, Date: 2026-03-14
 ```
+
+If [deduplication](#deduplication) is enabled, the interval will be re-annotated as `registered:gitlab:my-group/my-subgroup/my-project#1`.
