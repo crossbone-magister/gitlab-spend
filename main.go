@@ -6,7 +6,6 @@ import (
 	"gitlab-spend/issue"
 	"gitlab-spend/logic"
 	"gitlab-spend/output"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -28,26 +27,12 @@ func main() {
 			for _, interval := range intervals {
 				toRegister, err := issue.NewIssue(interval)
 				if err == nil {
-					var response, err = logic.RegisterTimeSpent(*toRegister, client, extConfig)
+					var err = logic.RegisterTimeSpent(*toRegister, client, extConfig, configuration)
 					if err != nil {
 						fmt.Println("Error: ", err, " for interval ", interval.String())
 						errors++
-						continue
-					}
-					if response.StatusCode != 201 {
-						fmt.Println("Error response: ", response.Status, " for interval ", interval.String())
-						errors++
-						continue
-					}
-					successes++
-					if configuration.IsDebug() {
-						log.Println(response)
-						all, err := io.ReadAll(response.Body)
-						if err != nil {
-							log.Println("Error reading response body:", err)
-						} else {
-							log.Println("Response body: ", string(all))
-						}
+					} else {
+						successes++
 					}
 				} else {
 					log.Printf("Skipping interval %s, no issue found\n\n", interval.String())
