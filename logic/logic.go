@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"os/exec"
 	"strings"
 
 	"github.com/crossbone-magister/timewlib"
@@ -44,5 +45,15 @@ func RegisterTimeSpent(issue issue.Issue, client *http.Client, config config.Git
 func closeBody(response *http.Response) {
 	if err := response.Body.Close(); err != nil {
 		log.Println("Error closing response", err)
+	}
+}
+
+func DedupRegistration(interval timewlib.Interval, timewConfig timewlib.Configuration) {
+	cmd := exec.Command("timew", "annotate", fmt.Sprintf("@%d", interval.Id), fmt.Sprintf("registered:%s", interval.Annotation))
+	output, err := cmd.Output()
+	if err != nil {
+		log.Println("Dedup command execution error:", err)
+	} else if timewConfig.IsDebug() {
+		log.Println("Dedup command execution output:", string(output))
 	}
 }

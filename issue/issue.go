@@ -39,5 +39,5 @@ func NewIssue(interval timewlib.Interval) (*Issue, error) {
 		var year, month, day = interval.StartDate()
 		return &Issue{Project: project, Iid: iid, Duration: interval.Duration(), Day: day, Month: month, Year: year}, nil
 	}
-	return nil, errors.New("No gitlab issue found in interval")
+	return nil, errors.New("no gitlab issue found in interval")
 }

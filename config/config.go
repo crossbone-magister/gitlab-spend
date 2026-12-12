@@ -9,6 +9,7 @@ import (
 const extensionPrefix = "reports.gitlabspend"
 const hostConfigKey = extensionPrefix + ".host"
 const tokenConfigKey = extensionPrefix + ".token"
+const dedupConfigKey = extensionPrefix + ".dedup"
 
 type GitlabSpendConfiguration map[string]string
 
@@ -29,4 +30,8 @@ func (c GitlabSpendConfiguration) Host() string {
 
 func (c GitlabSpendConfiguration) Token() string {
 	return c[tokenConfigKey]
+}
+
+func (c GitlabSpendConfiguration) DedupEnabled() bool {
+	return timewlib.IsEnabledValue(c[dedupConfigKey])
 }
