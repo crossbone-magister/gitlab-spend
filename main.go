@@ -19,10 +19,10 @@ func main() {
 		var configuration timewlib.Configuration = raw.Configuration
 		timewlib.ExitOnNoData(raw.Intervals, raw.Configuration)
 		timewlib.SetupLogging(configuration)
-		var extConfig, err = config.New(configuration)
-		timewlib.ExitIfError(err)
+		var extConfig, configErr = config.New(configuration)
+		timewlib.ExitIfError(configErr)
 		shouldDedup := deduplicationPrompt(extConfig, configuration)
-		if intervals, err := timewlib.Process(raw.Intervals); err == nil {
+		if intervals, processErr := timewlib.Process(raw.Intervals); processErr == nil {
 			var successes = 0
 			var errors = 0
 			for _, interval := range intervals {
@@ -42,8 +42,8 @@ func main() {
 					log.Printf("Skipping interval %s, no issue found\n\n", interval.String())
 				}
 			}
-			err := output.PrintReport(os.Stdout, intervals, successes, errors, shouldDedup)
-			timewlib.ExitIfError(err)
+			reportErr := output.PrintReport(os.Stdout, intervals, successes, errors, shouldDedup)
+			timewlib.ExitIfError(reportErr)
 		}
 	}
 }
