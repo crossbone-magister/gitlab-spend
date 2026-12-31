@@ -32,9 +32,9 @@ func main() {
 					if err != nil {
 						fmt.Println("Error: ", err, " for interval ", interval.String())
 						errors++
-					} else {
-						successes++
+						continue
 					}
+					successes++
 					if shouldDedup {
 						logic.DedupRegistration(interval, configuration)
 					}
